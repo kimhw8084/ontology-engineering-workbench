@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.1",
+  "status": "LOCAL_INTEGRATED_IMPLEMENTATION_E03_OPEN",
+  "contract_owner": "workbench.runtime.IntegratedRuntime",
+  "operation": "mapped.query",
+  "engine": "workbench.mapped_query.query_many",
+  "request": {
+    "release_sha256": "Exact current reviewed model release SHA-256",
+    "tables": "2..4 distinct reviewed native table IDs",
+    "joins": [
+      {
+        "relation": "Reviewed directional relation element ID",
+        "left_table": "Reviewed native table ID",
+        "right_table": "Reviewed native table ID",
+        "left_keys": ["Ordered reviewed property IDs for all FK columns"],
+        "right_keys": ["Corresponding ordered reviewed property IDs for all referenced columns"]
+      }
+    ],
+    "select": "Object mapping each requested table ID to up to 32 reviewed property IDs",
+    "row_limit": "Optional integer 1..100 rows per table; default 100",
+    "limit": "Optional integer 1..100 output rows; default 100",
+    "forbidden_request_fields": ["snapshot", "snapshot_ref", "filesystem path", "grants", "credentials", "URL", "SQL", "principal", "provider configuration"]
+  },
+  "trusted_deployment_boundary": {
+    "injected_callback": "snapshot_provider(principal, project, release_sha256, table_ids)",
+    "callback_result": "In-process {snapshot, grants} only; one immutable local SQLite snapshot and one exact grant per table",
+    "grant_requirements": ["release SHA pin", "snapshot SHA pin", "source record digest and authorization reference", "exact physical column-name bindings from reviewed source evidence", "all_rows_authorized=true"],
+    "authorization_limit": "Current helper supports full-table row grants plus column allowlists. Row-filtered grants and organization ACL enforcement require a qualified organization adapter."
+  },
+  "bounds": {
+    "tables": 4,
+    "join_edges": 3,
+    "foreign_key_columns": 8,
+    "selected_properties_per_table": 32,
+    "rows_per_table": 100,
+    "result_rows": 100,
+    "intermediate_rows": 1000,
+    "work_steps": 100000,
+    "value_bytes": 4096,
+    "snapshot_bytes": 268435456
+  },
+  "validation": [
+    "Require current independently reviewed model and exact release pin.",
+    "Require one reviewed, complete ordered directional FK per edge and an acyclic connected join tree.",
+    "Require exact property mappings, matching native column evidence, source types and units, and full reviewed primary-key identity per table.",
+    "Require identical immutable snapshot SHA across grants; reject duplicate/null/partial identities, stale mappings, alias decoys, truncation, cardinality violations and budget overruns.",
+    "Read through SQLite immutable read-only mode and an authorizer. Input never becomes SQL or an identifier."
+  ],
+  "semantics": {
+    "result": "Exact typed inner-join observation over an authorized snapshot",
+    "identity_certified": false,
+    "execution_authorized": false,
+    "does_not_establish": ["business entity identity", "completeness outside the authorized snapshot", "closed-world absence", "automated certification"]
+  },
+  "response": {
+    "rows": "Each row contains values keyed by table ID and provenance. Provenance repeats the exact release and snapshot SHA pins, authorized source-record IDs and digests, mapping and relation IDs, supporting evidence IDs, and FK fact/evidence IDs.",
+    "truncation": "total reports the full matched row count within the bounded snapshot projection; truncated=true when the response limit omits rows.",
+    "abstention": "Returns no rows on incomplete identity projection, duplicate primary keys, cardinality violation, projection truncation, or exceeded work/intermediate budgets."
+  },
+  "local_qualification": {
+    "evidence": "The candidate includes synthetic differential and negative tests in tests/test_external_mapped_query.py and tests/test_external_runtime.py. Re-run the clean public suite to verify this snapshot. These selected development tests do not establish independent schema gold, company-source authorization, production load, or release acceptance.",
+    "limitations": ["Fixtures and expected rows are implementation-authored synthetic evidence, not independent gold", "Selected differential tests measure query outputs and authorization boundaries, not schema-matching quality or employee task time", "No live organization connector or company row/field ACL qualification", "Original performance targets remain open until measured on the specified workloads"],
+    "gate": "OPEN: E03 remains open until independent multi-hop fixtures, critical negative tests, company authorization, and unchanged acceptance targets pass."
+  }
+}

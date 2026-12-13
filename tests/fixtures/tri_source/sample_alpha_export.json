@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "project": "sample_alpha",
+  "scopes": [
+    {
+      "kind": "document_store",
+      "instance": "synthetic",
+      "scope": "sample_alpha-docs",
+      "coverage": "complete",
+      "records": [
+        {
+          "id": "100",
+          "version": "1",
+          "locator": "synthetic:100",
+          "title": "validation procedure",
+          "payload": {
+            "status": "current",
+            "sections": [
+              {
+                "heading": "Procedure",
+                "text": "Check the approved configuration revision before validation. Do not infer a rule from a ticket."
+              }
+            ]
+          },
+          "references": [
+            {
+              "target": {
+                "kind": "issue_tracker",
+                "instance": "synthetic",
+                "scope": "sample_alpha-issues",
+                "id": "200"
+              },
+              "relation": "mentions",
+              "locator": "explicit synthetic link"
+            },
+            {
+              "target": {
+                "kind": "catalog",
+                "instance": "synthetic",
+                "scope": "sample_alpha-catalog",
+                "id": "measurement"
+              },
+              "relation": "mentions",
+              "locator": "explicit synthetic link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "issue_tracker",
+      "instance": "synthetic",
+      "scope": "sample_alpha-issues",
+      "coverage": "complete",
+      "records": [
+        {
+          "id": "200",
+          "version": "1",
+          "locator": "synthetic:200",
+          "title": "validation investigation",
+          "payload": {
+            "status": "Done",
+            "issue_type": "Task",
+            "description": "Checked the revision against the procedure.",
+            "transitions": [
+              {
+                "id": "event1",
+                "at": "2026-01-01T01:00:00Z",
+                "from": "Open",
+                "to": "Done"
+              }
+            ]
+          },
+          "references": [
+            {
+              "target": {
+                "kind": "document_store",
+                "instance": "synthetic",
+                "scope": "sample_alpha-docs",
+                "id": "100"
+              },
+              "relation": "mentions",
+              "locator": "explicit synthetic link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "catalog",
+      "instance": "synthetic",
+      "scope": "sample_alpha-catalog",
+      "coverage": "complete",
+      "records": [
+        {
+          "id": "configuration",
+          "version": "1",
+          "locator": "synthetic:configuration",
+          "title": "configuration",
+          "payload": {
+            "columns": [
+              {
+                "name": "tool_id",
+                "type": "TEXT",
+                "pk_position": 1
+              },
+              {
+                "name": "revision",
+                "type": "INTEGER",
+                "pk_position": 2
+              }
+            ]
+          },
+          "references": []
+        },
+        {
+          "id": "measurement",
+          "version": "1",
+          "locator": "synthetic:measurement",
+          "title": "measurement",
+          "payload": {
+            "columns": [
+              {
+                "name": "tool_id",
+                "type": "TEXT"
+              },
+              {
+                "name": "revision",
+                "type": "INTEGER"
+              },
+              {
+                "name": "value",
+                "type": "REAL",
+                "unit": "unit_a"
+              }
+            ],
+            "foreign_keys": [
+              {
+                "target": {
+                  "kind": "catalog",
+                  "instance": "synthetic",
+                  "scope": "sample_alpha-catalog",
+                  "id": "configuration"
+                },
+                "columns": [
+                  "tool_id",
+                  "revision"
+                ],
+                "target_columns": [
+                  "tool_id",
+                  "revision"
+                ]
+              }
+            ]
+          },
+          "references": []
+        }
+      ]
+    }
+  ]
+}

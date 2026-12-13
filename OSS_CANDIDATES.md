@@ -1,0 +1,3 @@
+# OSS candidate links
+
+`OSS_CANDIDATES.csv` contains the 175 baseline repository links plus the MCP SDK supplement, reduced to public repository URLs and broad feature areas. `OSS_PIN_RECORDS.csv` records exact public reference commits and the root license identifiers for five complementary candidates. These are review pins, not adopted dependencies: no upstream source, model weights, datasets, or wheel artifacts are bundled. The candidate does not include a complete dependency lock, SBOM, vulnerability receipt, offline wheelhouse, or redistribution approval. Complete those checks against the exact artifacts before adoption or release.

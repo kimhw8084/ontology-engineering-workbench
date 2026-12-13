@@ -1,0 +1,3206 @@
+{
+  "schema_version": "1.0",
+  "status": "integrated-runtime-contract; loopback transport is synthetic demo only",
+  "runtime": "workbench.runtime.IntegratedRuntime",
+  "rest": {
+    "method": "POST",
+    "route": "/v1/projects/{project}/operations/{operation}",
+    "content_type": "application/json",
+    "max_request_bytes": 32768,
+    "authorization": "Bearer token mapped by trusted host process to a principal; principal is not accepted in request body.",
+    "implemented_error_codes": {
+      "400": "invalid_request",
+      "401": "unauthorized",
+      "403": "access_denied",
+      "409": "revision_conflict",
+      "408": "request_timeout",
+      "500": "internal_failure"
+    },
+    "transport_limitations": [
+      "make_server binds loopback only",
+      "demo bearer tokens are not SSO",
+      "no TLS or browser CORS",
+      "runtime_api refuses non-synthetic authorization_ref values"
+    ]
+  },
+  "operation_count": 48,
+  "operations": [
+    {
+      "operation": "capabilities.compare",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/capabilities.compare",
+      "role": "member",
+      "required": [
+        "left",
+        "right"
+      ],
+      "optional": [
+        "release_sha256"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "outcome",
+        "compatible_candidate",
+        "mismatches",
+        "execution_authorized",
+        "replay_required",
+        "release_sha256",
+        "reuse_assessment",
+        "evidence"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "compatible_candidate",
+              "requires_review",
+              "incompatible",
+              "abstain"
+            ]
+          },
+          "compatible_candidate": {
+            "type": "boolean"
+          },
+          "mismatches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "execution_authorized": {
+            "const": false
+          },
+          "replay_required": {
+            "type": "boolean"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reuse_assessment": {
+            "type": "object",
+            "required": [
+              "outcome",
+              "assessed_dimensions",
+              "unassessed_dimensions",
+              "review_required",
+              "sandbox_replay_available",
+              "execution_authorized"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "compatible_candidate",
+                  "requires_review",
+                  "incompatible",
+                  "abstain"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "assessed_dimensions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "boolean"
+                }
+              },
+              "unassessed_dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "review_required": {
+                "const": true
+              },
+              "sandbox_replay_available": {
+                "const": false
+              },
+              "execution_authorized": {
+                "const": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Compares exact work, input, output, permission, precondition and exception fields on one reviewed release pin. Explicit mismatch is incompatible; equality on known fields is only a candidate and returns requires_review because other reuse dimensions remain unassessed. Without a current reviewed release it abstains. It never grants access, runs a sandbox replay or authorizes execution."
+    },
+    {
+      "operation": "construction.cancel",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/construction.cancel",
+      "role": "collector",
+      "required": [
+        "job_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "id",
+        "kind",
+        "state",
+        "cursor",
+        "result",
+        "error",
+        "attempt",
+        "max_attempts",
+        "created_at",
+        "updated_at",
+        "source_digest",
+        "task_count",
+        "complete_semantics",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "$ref": "#/components/schemas/JobView"
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "construction.enqueue",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/construction.enqueue",
+      "role": "collector",
+      "required": [
+        "expected",
+        "request_id"
+      ],
+      "optional": [
+        "record_ids",
+        "batch_size",
+        "provider_attempts"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "id",
+        "kind",
+        "state",
+        "cursor",
+        "result",
+        "error",
+        "attempt",
+        "max_attempts",
+        "created_at",
+        "updated_at",
+        "source_digest",
+        "task_count",
+        "complete_semantics",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "$ref": "#/components/schemas/JobView"
+      },
+      "behavior": "Idempotent durable draft-only job; response output cannot approve, certify, publish or execute."
+    },
+    {
+      "operation": "construction.evidence",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/construction.evidence",
+      "role": "member",
+      "required": [
+        "job_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "job_id",
+        "tasks",
+        "source_digest",
+        "complete_semantics",
+        "approval_granted",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "complete_semantics": {
+            "const": false
+          },
+          "approval_granted": {
+            "const": false
+          },
+          "semantic_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "construction.jobs",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/construction.jobs",
+      "role": "member",
+      "required": [],
+      "optional": [
+        "offset",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "items",
+        "total",
+        "next_offset"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "construction.read",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/construction.read",
+      "role": "member",
+      "required": [
+        "job_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "id",
+        "kind",
+        "state",
+        "cursor",
+        "result",
+        "error",
+        "attempt",
+        "max_attempts",
+        "created_at",
+        "updated_at",
+        "source_digest",
+        "task_count",
+        "complete_semantics",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "$ref": "#/components/schemas/JobView"
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "draft.impact",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.impact",
+      "role": "staff",
+      "required": [],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "status",
+        "source_delta",
+        "elements",
+        "added_sources_review_required",
+        "absence_is_not_deletion"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string"
+          },
+          "source_delta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "added_sources_review_required": {
+            "type": "boolean"
+          },
+          "absence_is_not_deletion": {
+            "const": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "draft.page",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.page",
+      "role": "staff",
+      "required": [
+        "revision",
+        "group"
+      ],
+      "optional": [
+        "offset",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "items",
+        "total",
+        "next_offset"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "draft.restore",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.restore",
+      "role": "collector",
+      "required": [
+        "expected",
+        "target"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "restored_from",
+        "source_digest",
+        "model_sha256",
+        "review_required"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restored_from": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "review_required": {
+            "const": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Restores prior model and proposal authoring state only for the same current source pin; appends a revision and clears review."
+    },
+    {
+      "operation": "draft.review",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.review",
+      "role": "reviewer",
+      "required": [
+        "expected",
+        "fact_ids",
+        "reason"
+      ],
+      "optional": [
+        "model_sha256"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "draft.summary",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.summary",
+      "role": "staff",
+      "required": [],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "source_digest",
+        "coverage",
+        "counts",
+        "design_count",
+        "model_sha256",
+        "review",
+        "rebase"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "counts": {
+            "type": "object"
+          },
+          "design_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "model_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "review": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "rebase": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "draft.timelines",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/draft.timelines",
+      "role": "staff",
+      "required": [],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "timelines"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timelines": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "federation.compare",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/federation.compare",
+      "role": "member",
+      "required": [
+        "other_project",
+        "left",
+        "right",
+        "release_sha256",
+        "other_release_sha256"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "left",
+        "right",
+        "signals",
+        "merge_authorized",
+        "identity_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "left": {
+            "type": "object"
+          },
+          "right": {
+            "type": "object"
+          },
+          "signals": {
+            "type": "object"
+          },
+          "merge_authorized": {
+            "const": false
+          },
+          "identity_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "mapped.query",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/mapped.query",
+      "role": "member",
+      "required": [
+        "release_sha256",
+        "tables",
+        "joins",
+        "select"
+      ],
+      "optional": [
+        "row_limit",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "release_sha256",
+        "snapshot_sha256",
+        "tables",
+        "rows",
+        "total",
+        "truncated",
+        "relation_ids",
+        "foreign_key_fact_ids",
+        "foreign_key_evidence_ids",
+        "mapping_ids",
+        "evidence_ids",
+        "source_records",
+        "identity_certified",
+        "execution_authorized",
+        "semantics"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappedQueryRow"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "relation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mapping_ids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_records": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuerySourceRecord"
+            }
+          },
+          "identity_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          },
+          "semantics": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Bounded 2\u20134 table exact typed inner join over one pinned authorized snapshot. Provider selects the snapshot and principal-specific full-table/field grants; requests cannot send a path, grant or SQL. Identity and execution are never certified."
+    },
+    {
+      "operation": "mapping.candidates",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/mapping.candidates",
+      "role": "collector",
+      "required": [
+        "release_sha256",
+        "table_ids"
+      ],
+      "optional": [
+        "candidate_limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "release_sha256",
+        "left_table_id",
+        "right_table_id",
+        "engine",
+        "engine_resource_status",
+        "engine_resource_reason_code",
+        "methods",
+        "method_statuses",
+        "candidates",
+        "total",
+        "truncated",
+        "source_pins",
+        "evidence",
+        "semantic_reasoning",
+        "review_required",
+        "merge_authorized",
+        "semantic_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "left_table_id": {
+            "type": "string"
+          },
+          "right_table_id": {
+            "type": "string"
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine_resource_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unavailable"
+            ]
+          },
+          "engine_resource_reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "method_statuses": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "available",
+                "failed"
+              ]
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "left_column_id",
+                "right_column_id",
+                "ranking_score",
+                "ranking_score_is_probability",
+                "method_scores",
+                "metadata_signals",
+                "shared_graph_role_count",
+                "semantic_assessment",
+                "physical_sample_check",
+                "evidence_ids",
+                "status",
+                "merge_authorized",
+                "semantic_certified"
+              ],
+              "properties": {
+                "left_column_id": {
+                  "type": "string"
+                },
+                "right_column_id": {
+                  "type": "string"
+                },
+                "ranking_score": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "ranking_score_is_probability": {
+                  "const": false
+                },
+                "method_scores": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "metadata_signals": {
+                  "type": "object",
+                  "properties": {
+                    "datatype_exact": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "unit_exact": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "nullable_equal": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "unique_equal": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "role_exact": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "key_position_equal": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "shared_graph_role_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "semantic_assessment": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "score",
+                    "reason_codes",
+                    "evidence_ids",
+                    "score_is_probability"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "candidate",
+                        "abstain",
+                        "not_configured"
+                      ]
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "reason_codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "score_is_probability": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "physical_sample_check": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "method",
+                    "semantics",
+                    "sampled_value_equality_is_business_identity",
+                    "evidence_ids",
+                    "metrics"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "sampled",
+                        "not_authorized",
+                        "unavailable"
+                      ]
+                    },
+                    "method": {
+                      "const": "exact_typed_sample_value_overlap"
+                    },
+                    "semantics": {
+                      "const": "bounded authorized sample equality only; not business identity or a verified join"
+                    },
+                    "sampled_value_equality_is_business_identity": {
+                      "const": false
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "metrics": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "left_sample_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "right_sample_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "left_null_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "right_null_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "left_distinct_non_null_values": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "right_distinct_non_null_values": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "shared_distinct_typed_values": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "left_matching_sample_values": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "right_matching_sample_values": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "left_non_null_overlap_fraction": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "right_non_null_overlap_fraction": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "status": {
+                  "const": "review_required"
+                },
+                "merge_authorized": {
+                  "const": false
+                },
+                "semantic_certified": {
+                  "const": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "source_pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "scope_id",
+                "version",
+                "sha256"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string"
+                },
+                "scope_id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "source_id",
+                "scope_id",
+                "source_pin_sha256",
+                "basis"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "scope_id": {
+                  "type": "string"
+                },
+                "source_pin_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "observed",
+                    "reviewed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "semantic_reasoning": {
+            "type": "string"
+          },
+          "review_required": {
+            "const": true
+          },
+          "merge_authorized": {
+            "const": false
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the reviewed release pin and a trusted in-process adapter for one authorized source table pair. Valentine matchers, exact structural metadata, graph roles and explicitly granted semantic assessments contribute review-only rankings. The response contains source pins and evidence references, never instance values. No input URLs, prompts or engine controls are accepted; no mapping is merged or certified."
+    },
+    {
+      "operation": "model.context",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.context",
+      "role": "member",
+      "required": [
+        "element_ids"
+      ],
+      "optional": [
+        "release_sha256"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "release_sha256",
+        "elements",
+        "evidence",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.diagnostics",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.diagnostics",
+      "role": "staff",
+      "required": [
+        "revision"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "source_digest",
+        "model_sha256",
+        "diagnostics",
+        "errors",
+        "review_count",
+        "semantic_truth_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "review_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "semantic_truth_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.page",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.page",
+      "role": "member",
+      "required": [],
+      "optional": [
+        "offset",
+        "limit",
+        "release_sha256"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "release_sha256",
+        "model_sha256",
+        "evidence",
+        "execution_authorized",
+        "items",
+        "total",
+        "next_offset"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "execution_authorized": {
+            "const": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.rdf",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.rdf",
+      "role": "staff",
+      "required": [],
+      "optional": [
+        "release_sha256"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "release_sha256",
+        "format",
+        "content"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "format": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.schema",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.schema",
+      "role": "staff",
+      "required": [
+        "release_sha256"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "release_sha256",
+        "owl_ntriples",
+        "shacl_ntriples",
+        "limitations",
+        "instance_truth_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "owl_ntriples": {
+            "type": "string"
+          },
+          "shacl_ntriples": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "instance_truth_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.seed",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.seed",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "revision",
+        "items"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.submit",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.submit",
+      "role": "collector",
+      "required": [
+        "expected",
+        "items"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "model_sha256",
+        "elements"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "model_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "elements": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "model.validate_instances",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/model.validate_instances",
+      "role": "staff",
+      "required": [
+        "release_sha256"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "release_sha256",
+        "instance_snapshot_sha256",
+        "source_pins",
+        "report_triples",
+        "conforms",
+        "limitations",
+        "semantic_truth_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "instance_snapshot_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_pins": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "report_triples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conforms": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "semantic_truth_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.build",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.build",
+      "role": "collector",
+      "required": [
+        "expected"
+      ],
+      "optional": [
+        "batch_size"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "pack_sha256",
+        "source_digest",
+        "modules",
+        "registered",
+        "module_pins",
+        "bridges",
+        "cross_module_support",
+        "approval_granted",
+        "semantic_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "pack_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "modules": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "registered": {
+            "type": "boolean"
+          },
+          "module_pins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModulePin"
+            }
+          },
+          "bridges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cross_module_support": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approval_granted": {
+            "const": false
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.element",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.element",
+      "role": "member",
+      "required": [
+        "module_id",
+        "module_sha256",
+        "element_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "release_sha256",
+        "element",
+        "semantic_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "element": {
+            "type": "object"
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.mapping.propose",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.mapping.propose",
+      "role": "collector",
+      "required": [
+        "mapping_id",
+        "left_project",
+        "right_project",
+        "left_release_sha256",
+        "right_release_sha256",
+        "body"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "id",
+        "left_project",
+        "right_project",
+        "left_release_sha256",
+        "right_release_sha256",
+        "body",
+        "proposed_by",
+        "status",
+        "semantic_equivalence_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "left_project": {
+            "type": "string"
+          },
+          "right_project": {
+            "type": "string"
+          },
+          "left_release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "right_release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "body": {
+            "type": "object"
+          },
+          "proposed_by": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "semantic_equivalence_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.mapping.review",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.mapping.review",
+      "role": "reviewer",
+      "required": [
+        "mapping_id",
+        "approve"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "mapping_id",
+        "status",
+        "reviewed_by",
+        "semantic_equivalence_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "mapping_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reviewed_by": {
+            "type": "string"
+          },
+          "semantic_equivalence_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.publish",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.publish",
+      "role": "publisher",
+      "required": [
+        "expected",
+        "pins"
+      ],
+      "optional": [
+        "mapping_ids"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "revision",
+        "action",
+        "modules",
+        "pack_sha256",
+        "bridges",
+        "mappings",
+        "sha256",
+        "semantic_certified",
+        "created_by"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string"
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pack_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "created_by": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Atomic exact-pin registry release with dependency closure; semantic_certified remains false."
+    },
+    {
+      "operation": "module.query",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.query",
+      "role": "member",
+      "required": [],
+      "optional": [
+        "kind",
+        "label_prefix",
+        "offset",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "release_revision",
+        "release_sha256",
+        "items",
+        "total",
+        "offset",
+        "limit",
+        "next_offset",
+        "semantic_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.registry.list",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.registry.list",
+      "role": "member",
+      "required": [],
+      "optional": [
+        "offset",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "items",
+        "total",
+        "next_offset"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.release.read",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.release.read",
+      "role": "member",
+      "required": [],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "project",
+        "revision",
+        "release",
+        "reason"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "release": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.restore",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.restore",
+      "role": "publisher",
+      "required": [
+        "expected",
+        "target"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "revision",
+        "action",
+        "restored_from",
+        "modules",
+        "pack_sha256",
+        "bridges",
+        "mappings",
+        "sha256",
+        "semantic_certified",
+        "created_by"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string"
+          },
+          "restored_from": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pack_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "created_by": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Writes a new module release from a historical registry revision if current source pins remain valid."
+    },
+    {
+      "operation": "module.review",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.review",
+      "role": "reviewer",
+      "required": [
+        "module_id",
+        "module_sha256"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "module_id",
+        "module_sha256",
+        "reviewed_by",
+        "integrity_reviewed",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "module_id": {
+            "type": "string"
+          },
+          "module_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reviewed_by": {
+            "type": "string"
+          },
+          "integrity_reviewed": {
+            "type": "boolean"
+          },
+          "semantic_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "module.review_pack",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.review_pack",
+      "role": "reviewer",
+      "required": [
+        "pins"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "reviewed",
+        "module_pins",
+        "integrity_reviewed",
+        "semantic_certified"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "reviewed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "module_pins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModulePin"
+            }
+          },
+          "integrity_reviewed": {
+            "type": "boolean"
+          },
+          "semantic_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Integrity review by a different principal; does not certify semantic correctness."
+    },
+    {
+      "operation": "module.withdraw",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/module.withdraw",
+      "role": "publisher",
+      "required": [
+        "expected",
+        "module_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "revision",
+        "action",
+        "modules",
+        "pack_sha256",
+        "bridges",
+        "mappings",
+        "sha256",
+        "semantic_certified",
+        "created_by"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string"
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pack_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "semantic_certified": {
+            "const": false
+          },
+          "created_by": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Writes a new module release omitting the selected module, subject to remaining dependency closure."
+    },
+    {
+      "operation": "release.publish",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/release.publish",
+      "role": "publisher",
+      "required": [
+        "expected"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "release.revoke",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/release.revoke",
+      "role": "publisher",
+      "required": [
+        "expected",
+        "reason"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "research.extract",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.extract",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "source_digest",
+        "evidence",
+        "policy",
+        "status"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "policy": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "research.ingest",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.ingest",
+      "role": "collector",
+      "required": [
+        "expected",
+        "export"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "unchanged",
+        "delta",
+        "source_digest",
+        "records",
+        "facts",
+        "design",
+        "coverage",
+        "rebase"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "delta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "design": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rebase": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Imports a bounded normalized TriSource Export; an identical source snapshot is a no-op and preserves draft, review and release revisions."
+    },
+    {
+      "operation": "research.modelpacket",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.modelpacket",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "source_digest",
+        "evidence",
+        "facts",
+        "instructions",
+        "status"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "research.pages",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.pages",
+      "role": "collector",
+      "required": [
+        "expected",
+        "pages"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "unchanged",
+        "delta",
+        "source_digest",
+        "records",
+        "facts",
+        "design",
+        "coverage",
+        "rebase",
+        "page_coverage"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "delta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "design": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rebase": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "page_coverage": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Imports and validates a complete hash-chained set of normalized research pages; an identical source snapshot is a no-op and preserves draft, review and release revisions."
+    },
+    {
+      "operation": "research.plan",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.plan",
+      "role": "collector",
+      "required": [],
+      "optional": [
+        "record_ids",
+        "batch_size"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision",
+        "status",
+        "source_digest",
+        "batches",
+        "record_count",
+        "cross_batch_edges",
+        "unresolved_source_links",
+        "complete_semantics"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "batches": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "record_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cross_batch_edges": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "unresolved_source_links": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete_semantics": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "research.propose",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/research.propose",
+      "role": "collector",
+      "required": [
+        "expected",
+        "proposals"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "revision"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "semantic.query",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/semantic.query",
+      "role": "member",
+      "required": [
+        "patterns"
+      ],
+      "optional": [
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "release_revision",
+        "release_sha256",
+        "rows",
+        "total",
+        "truncated",
+        "evidence",
+        "semantics"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "semantics": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Bounded positive-match BGP over the reviewed observation graph, at most four connected patterns; no free SQL or inferred identity."
+    },
+    {
+      "operation": "source.collect",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/source.collect",
+      "role": "collector",
+      "required": [
+        "expected"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "revision",
+        "unchanged",
+        "delta",
+        "source_digest",
+        "records",
+        "facts",
+        "design",
+        "coverage",
+        "rebase",
+        "report",
+        "changed",
+        "reused",
+        "complete"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "delta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "design": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rebase": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "report": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reused": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Read-only granted scope polling. Resumes page checkpoints. Unchanged normalized source digest does not create a new research revision. Never accepts source URLs or credentials."
+    },
+    {
+      "operation": "source.coverage",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/source.coverage",
+      "role": "member",
+      "required": [],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "project",
+        "scopes",
+        "transport_configured"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "transport_configured": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Uses the existing operation implementation and project role check; source data remains untrusted."
+    },
+    {
+      "operation": "work.snapshot.capture",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/work.snapshot.capture",
+      "role": "collector",
+      "required": [
+        "snapshot_id"
+      ],
+      "optional": [],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "project",
+        "snapshot_id",
+        "snapshot_sha256",
+        "source_pins",
+        "coverage_complete",
+        "counts",
+        "snapshot_saved",
+        "snapshot_reused",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "snapshot_id": {
+            "type": "string"
+          },
+          "snapshot_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_pins": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "coverage_complete": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object"
+          },
+          "snapshot_saved": {
+            "type": "boolean"
+          },
+          "snapshot_reused": {
+            "type": "boolean"
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Reads one immutable normalized event snapshot through the trusted project adapter after collector role checks. The adapter must enforce current effective source and field grants. The runtime validates source pins and stores the exact snapshot by project and ID in its durable local evidence store; reuse of the same pin is idempotent and changed content for the same ID is rejected. A stored snapshot is never served after adapter denial or revocation. This is not OCEL parsing, process discovery, conformance, process replay, or authorization to execute; source instructions are never run."
+    },
+    {
+      "operation": "work.snapshot.inspect",
+      "method": "POST",
+      "path": "/v1/projects/{project}/operations/work.snapshot.inspect",
+      "role": "member",
+      "required": [
+        "snapshot_id"
+      ],
+      "optional": [
+        "offset",
+        "limit"
+      ],
+      "additional_request_properties": false,
+      "response_fields": [
+        "status",
+        "reason",
+        "project",
+        "snapshot_id",
+        "snapshot_sha256",
+        "source_pins",
+        "coverage_complete",
+        "counts",
+        "late_arrival_event_ids",
+        "ambiguous_ordering",
+        "gaps",
+        "events",
+        "total",
+        "offset",
+        "limit",
+        "next_offset",
+        "event_graph_semantics",
+        "conformance",
+        "replay_required",
+        "source_content_trusted",
+        "instructions_executed",
+        "labor_time_measured",
+        "policy_compliance_certified",
+        "execution_authorized"
+      ],
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project": {
+            "type": "string"
+          },
+          "snapshot_id": {
+            "type": "string"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_pins": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "coverage_complete": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object"
+          },
+          "late_arrival_event_ids": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ambiguous_ordering": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "event_graph_semantics": {
+            "type": "string"
+          },
+          "conformance": {
+            "type": "object"
+          },
+          "replay_required": {
+            "type": "boolean"
+          },
+          "source_content_trusted": {
+            "const": false
+          },
+          "instructions_executed": {
+            "const": false
+          },
+          "labor_time_measured": {
+            "const": false
+          },
+          "policy_compliance_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "behavior": "Reads one immutable event snapshot through the trusted project adapter after project role checks. The adapter must enforce the caller's effective source and field grants. Returns bounded normalized event-to-object evidence, source coverage and gaps; list order and timestamps do not create causal edges. This is not OCEL parsing, process discovery or conformance; no instructions, production actions or labor-time estimates are produced."
+    }
+  ],
+  "common_schemas": {
+    "ProjectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,95}$"
+    },
+    "ModulePin": {
+      "type": "object",
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReviewTruth": {
+      "type": "object",
+      "properties": {
+        "semantic_certified": {
+          "const": false
+        },
+        "execution_authorized": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "supported_payload_schemas": [
+    "contracts/tri_source_export.schema.json",
+    "contracts/tri_source_grant.schema.json",
+    "contracts/model_item_v1.schema.json",
+    "contracts/semantic_ir.schema.json",
+    "contracts/research_page_v1.schema.json",
+    "contracts/object_event_snapshot_v1.schema.json",
+    "contracts/instance_graph_provider_v1.json",
+    "contracts/schema_match_provider_v1.json"
+  ]
+}

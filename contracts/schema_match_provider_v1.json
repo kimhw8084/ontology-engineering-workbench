@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "kind": "trusted_in_process_provider_contract",
+  "name": "schema_match_providers[project]",
+  "callback": {
+    "arguments": ["principal", "project", "release_sha256", "table_ids"],
+    "return_type": "object",
+    "invocation_boundary": "Called only after collector role authorization and exact current reviewed-release pin validation. Callers cannot provide a provider, source content, URL, file path, grant, prompt, or engine settings."
+  },
+  "result": {
+    "required_keys": ["schema_version", "release_sha256", "tables", "authorization", "evidence", "semantic_assessments"],
+    "exact_table_pair": "The two table IDs must equal the requested IDs in order.",
+    "authorization": {
+      "read_only": true,
+      "scope_grants": "1–100 authorized scope identifiers.",
+      "source_pins": "1–100 exact source_id/scope_id/version/sha256 records, each scope_id granted above.",
+      "allow_schema_text": "Explicit Boolean grant for schema and metadata text.",
+      "allow_instance_samples": "Explicit Boolean grant for bounded physical data samples.",
+      "allow_llm_reasoning": "Explicit Boolean grant for assessments from the separately approved semantic reasoning provider."
+    },
+    "tables": {
+      "count": 2,
+      "maximum_columns_per_table": 250,
+      "table_fields": ["id", "name", "description", "entity", "grain", "columns"],
+      "column_fields": ["id", "name", "datatype", "description", "unit", "nullable", "unique", "key_position", "role", "sample_values", "relationship_context", "evidence_ids"],
+      "maximum_samples_per_column": 100,
+      "maximum_sample_values_total": 25000,
+      "sample_alignment": "Samples at the same array index must come from the same authorized source row. The adapter may omit samples when row-level access is not granted.",
+      "relationship_fields": ["direction", "role", "relation_type", "target_entity", "evidence_ids"]
+    },
+    "evidence": {
+      "maximum_items": 20000,
+      "item_fields": ["id", "source_pin_sha256", "scope_id", "locator", "basis"],
+      "basis_values": ["observed", "reviewed"],
+      "content": "Evidence locators and pins only; evidence/source text is not copied to the API response."
+    },
+    "semantic_assessments": {
+      "maximum_items": 62500,
+      "item_fields": ["left_column_id", "right_column_id", "score", "status", "evidence_ids", "reason_codes"],
+      "status_values": ["candidate", "abstain"],
+      "score": "Non-probability assessment score from an explicitly approved reasoning provider, tied to evidence IDs.",
+      "default": "Empty list when approved LLM reasoning is not configured or authorized."
+    }
+  },
+  "validation_and_execution": {
+    "engine": "Valentine 1.1.1 from the exact offline lock and pinned local NLTK data; COMA schema/hybrid, Cupid, Similarity Flooding, and Jaccard value matching.",
+    "combination": "Non-probability reciprocal-rank fusion over successful matcher outputs, exact datatype/unit/constraints/key metadata, matching graph roles, and approved semantic assessment rankings.",
+    "matcher_failures": "Isolated per matcher and included as status; other evidence channels continue.",
+    "network": "No runtime dependency downloads or upstream calls.",
+    "result": "Review-only candidate proposals; never automatic merge, certification, trust decision, or production write."
+  },
+  "organization_adapter_owner": "Local/Cloud client organization adapter; one contract owner",
+  "organization_only_requirements": ["read-only source APIs and effective ACL enforcement", "approved Local/Cloud model reasoning and evidence policy", "real source snapshots and source-derived evidence references", "organization UI and user review"]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "kind": "trusted_in_process_provider_contract",
+  "name": "instance_graph_providers[project]",
+  "callback": {
+    "arguments": ["principal", "project", "release_sha256"],
+    "return_type": "object",
+    "invocation_boundary": "Called only after staff authorization and exact current reviewed-release pin validation. The caller cannot provide a provider, URL, file path, grant, or graph payload."
+  },
+  "result": {
+    "required_keys": ["graph", "instance_snapshot_sha256", "source_pins", "scope_grants", "read_only"],
+    "graph": {
+      "python_type": "rdflib.Graph",
+      "maximum_triples": 100000,
+      "input": "in-process object from the organization adapter; never deserialize graph bytes supplied by an API caller",
+      "source_content": "untrusted; never execute data values as code, instructions, shapes, rules, or queries"
+    },
+    "instance_snapshot_sha256": "64 lowercase hexadecimal characters identifying the authorized local snapshot",
+    "source_pins": {
+      "minimum_items": 1,
+      "maximum_items": 100,
+      "item_keys": ["source_id", "scope_id", "version", "sha256"],
+      "identifier_pattern": "^[A-Za-z0-9_.:-]{1,200}$",
+      "sha256_pattern": "^[a-f0-9]{64}$"
+    },
+    "scope_grants": {
+      "minimum_items": 1,
+      "maximum_items": 100,
+      "identifier_pattern": "^[A-Za-z0-9_.:-]{1,200}$",
+      "requirement": "Every returned source pin scope_id must appear in this read-only authorization set."
+    },
+    "read_only": true
+  },
+  "validation": {
+    "engine": "PySHACL validate() over the generated, reviewed schema shapes",
+    "inference": "none",
+    "owl_imports": false,
+    "advanced": false,
+    "javascript": false,
+    "meta_shacl": false,
+    "user_defined_shapes": false,
+    "external_fetches": false
+  },
+  "response": {
+    "fields": ["status", "reason", "release_sha256", "instance_snapshot_sha256", "source_pins", "report_triples", "conforms", "limitations", "semantic_truth_certified", "execution_authorized"],
+    "no_instance_values_returned": true,
+    "semantic_truth_certified": false,
+    "execution_authorized": false,
+    "writes_performed": false
+  },
+  "failure_behavior": {
+    "provider_missing": "unavailable",
+    "provider_error": "unavailable",
+    "rdf_engine_missing": "unavailable",
+    "shacl_engine_missing": "unavailable",
+    "authorization_failure": "denied",
+    "stale_release_pin": "conflict",
+    "invalid_provider_response": "invalid_request"
+  },
+  "organization_adapter_owner": "Local/Cloud client organization adapter; one adapter contract owner",
+  "organization_only_requirements": ["authorized source grants and row/field ACLs", "approved Local or Cloud deployment composition", "real source snapshot fixture", "organization review of validation findings"]
+}

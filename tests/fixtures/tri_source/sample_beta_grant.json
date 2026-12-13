@@ -1,0 +1,28 @@
+{
+  "project": "sample_beta",
+  "max_bytes": 67108864,
+  "max_records": 20000,
+  "grants": [
+    {
+      "kind": "document_store",
+      "instance": "synthetic",
+      "scope": "sample_beta-docs",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    },
+    {
+      "kind": "issue_tracker",
+      "instance": "synthetic",
+      "scope": "sample_beta-issues",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    },
+    {
+      "kind": "catalog",
+      "instance": "synthetic",
+      "scope": "sample_beta-catalog",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    }
+  ]
+}

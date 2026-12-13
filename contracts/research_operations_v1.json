@@ -1,0 +1,227 @@
+{
+  "status": "trusted-local reference; corporate transport and ACL not qualified",
+  "operations": [
+    {
+      "operation": "research.ingest",
+      "role": "collector",
+      "required": [
+        "expected",
+        "export"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "research.pages",
+      "role": "collector",
+      "required": [
+        "expected",
+        "pages"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "research.modelpacket",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "model.seed",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "research.plan",
+      "role": "collector",
+      "required": [],
+      "optional": [
+        "record_ids",
+        "batch_size"
+      ]
+    },
+    {
+      "operation": "model.diagnostics",
+      "role": "staff",
+      "required": [
+        "revision"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "model.schema",
+      "role": "staff",
+      "required": [
+        "release_sha256"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "model.validate_instances",
+      "role": "staff",
+      "required": [
+        "release_sha256"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "federation.compare",
+      "role": "member",
+      "required": [
+        "other_project",
+        "left",
+        "right",
+        "release_sha256",
+        "other_release_sha256"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "model.rdf",
+      "role": "staff",
+      "required": [],
+      "optional": [
+        "release_sha256"
+      ]
+    },
+    {
+      "operation": "research.extract",
+      "role": "collector",
+      "required": [
+        "record_ids"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "research.propose",
+      "role": "collector",
+      "required": [
+        "expected",
+        "proposals"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "model.submit",
+      "role": "collector",
+      "required": [
+        "expected",
+        "items"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "draft.summary",
+      "role": "staff",
+      "required": [],
+      "optional": []
+    },
+    {
+      "operation": "draft.page",
+      "role": "staff",
+      "required": [
+        "revision",
+        "group"
+      ],
+      "optional": [
+        "offset",
+        "limit"
+      ]
+    },
+    {
+      "operation": "draft.restore",
+      "role": "collector",
+      "required": [
+        "expected",
+        "target"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "draft.impact",
+      "role": "staff",
+      "required": [],
+      "optional": []
+    },
+    {
+      "operation": "capabilities.compare",
+      "role": "member",
+      "required": [
+        "left",
+        "right"
+      ],
+      "optional": [
+        "release_sha256"
+      ]
+    },
+    {
+      "operation": "draft.timelines",
+      "role": "staff",
+      "required": [],
+      "optional": []
+    },
+    {
+      "operation": "draft.review",
+      "role": "reviewer",
+      "required": [
+        "expected",
+        "fact_ids",
+        "reason"
+      ],
+      "optional": [
+        "model_sha256"
+      ]
+    },
+    {
+      "operation": "release.publish",
+      "role": "publisher",
+      "required": [
+        "expected"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "release.revoke",
+      "role": "publisher",
+      "required": [
+        "expected",
+        "reason"
+      ],
+      "optional": []
+    },
+    {
+      "operation": "semantic.query",
+      "role": "member",
+      "required": [
+        "patterns"
+      ],
+      "optional": [
+        "limit"
+      ]
+    },
+    {
+      "operation": "model.context",
+      "role": "member",
+      "required": [
+        "element_ids"
+      ],
+      "optional": [
+        "release_sha256"
+      ]
+    },
+    {
+      "operation": "model.page",
+      "role": "member",
+      "required": [],
+      "optional": [
+        "offset",
+        "limit",
+        "release_sha256"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trusted scope grants, provisioned separately from research data",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 67108864
+    },
+    "max_records": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "document_store",
+              "issue_tracker",
+              "catalog"
+            ]
+          },
+          "instance": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorization_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allow_text": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "instance",
+          "scope",
+          "authorization_ref",
+          "allow_text"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "project",
+    "max_bytes",
+    "max_records",
+    "grants"
+  ],
+  "additionalProperties": false
+}

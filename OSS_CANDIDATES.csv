@@ -1,0 +1,177 @@
+lead_id,repository,public_source_url,feature_area
+REPO-001,NVIDIA/auto-ontology,https://github.com/NVIDIA/auto-ontology,Integrated platform
+REPO-002,semantica-agi/semantica,https://github.com/semantica-agi/semantica,Integrated platform
+REPO-003,kimtoma/ontology,https://github.com/kimtoma/ontology,Integrated platform
+REPO-004,ontologiq/ontologiq,https://github.com/ontologiq/ontologiq,Integrated platform
+REPO-005,syzygyhack/open-foundry,https://github.com/syzygyhack/open-foundry,Integrated platform
+REPO-006,aisoftware/openfoundry,https://github.com/aisoftware/openfoundry,Integrated platform
+REPO-007,HelixDB/helix-foundry,https://github.com/HelixDB/helix-foundry,Integrated platform
+REPO-008,ruc-datalab/EvoOntology,https://github.com/ruc-datalab/EvoOntology,Integrated platform
+REPO-009,aws/context-ontology-accelerator,https://github.com/aws/context-ontology-accelerator,Integrated platform
+REPO-010,gura105/operational-ontology,https://github.com/gura105/operational-ontology,Integrated platform
+REPO-011,smilebank7/OpenFoundry,https://github.com/smilebank7/OpenFoundry,Integrated platform
+REPO-012,Przyval/openfoundry,https://github.com/Przyval/openfoundry,Integrated platform
+REPO-013,trustgraph-ai/trustgraph,https://github.com/trustgraph-ai/trustgraph,Integrated platform
+REPO-014,ModernRelay/omnigraph,https://github.com/ModernRelay/omnigraph,Integrated platform
+REPO-015,sixb-ai/sixb,https://github.com/sixb-ai/sixb,Integrated platform
+REPO-016,LiberAI/OntoEKG,https://github.com/LiberAI/OntoEKG,Ontology extraction
+REPO-017,DataScienceLabFHSWF/KnowledgeGraphBuilder,https://github.com/DataScienceLabFHSWF/KnowledgeGraphBuilder,Ontology extraction
+REPO-018,liuhuanyong/OntologyAutoGeneration,https://github.com/liuhuanyong/OntologyAutoGeneration,Ontology extraction
+REPO-019,HamedBabaei/LLMs4OL,https://github.com/HamedBabaei/LLMs4OL,Ontology extraction
+REPO-020,KRR-Oxford/DeepOnto,https://github.com/KRR-Oxford/DeepOnto,Ontology extraction
+REPO-021,sciknoworg/OntoLearner,https://github.com/sciknoworg/OntoLearner,Ontology extraction
+REPO-022,andylolu2/ollm,https://github.com/andylolu2/ollm,Ontology extraction
+REPO-023,krishnanlab/txt2onto,https://github.com/krishnanlab/txt2onto,Ontology extraction
+REPO-024,wenhaoyu-bryan/Prompt-to-Ontology,https://github.com/wenhaoyu-bryan/Prompt-to-Ontology,Ontology extraction
+REPO-025,ariadnext/AutoRDF,https://github.com/ariadnext/AutoRDF,Ontology extraction
+REPO-026,FengZhenfei/carrel,https://github.com/FengZhenfei/carrel,Ontology extraction
+REPO-027,microsoft/graphrag,https://github.com/microsoft/graphrag,Knowledge extraction
+REPO-028,HKUDS/LightRAG,https://github.com/HKUDS/LightRAG,Knowledge extraction
+REPO-029,getzep/graphiti,https://github.com/getzep/graphiti,Knowledge extraction
+REPO-030,topoteretes/cognee,https://github.com/topoteretes/cognee,Knowledge extraction
+REPO-031,zjunlp/DeepKE,https://github.com/zjunlp/DeepKE,Knowledge extraction
+REPO-032,saiwaiyanyu/knowledge-graph-nlp-in-action,https://github.com/saiwaiyanyu/knowledge-graph-nlp-in-action,Knowledge extraction
+REPO-033,5agado/knowledge-extraction,https://github.com/5agado/knowledge-extraction,Knowledge extraction
+REPO-034,syrom/LocalKnowledgeGraphExtraction,https://github.com/syrom/LocalKnowledgeGraphExtraction,Knowledge extraction
+REPO-035,neo4j-labs/meta-knowledge-graph,https://github.com/neo4j-labs/meta-knowledge-graph,Knowledge extraction
+REPO-036,Open-Graph-RAG/open-graph-rag,https://github.com/Open-Graph-RAG/open-graph-rag,Knowledge extraction
+REPO-037,nabhylanr/knowledge-graph-builder,https://github.com/nabhylanr/knowledge-graph-builder,Knowledge extraction
+REPO-038,cocoindex-io/meeting-notes-knowledge-graph,https://github.com/cocoindex-io/meeting-notes-knowledge-graph,Knowledge extraction
+REPO-039,docling-project/docling,https://github.com/docling-project/docling,Document ingestion
+REPO-040,docling-project/docling-nlp,https://github.com/docling-project/docling-nlp,Document ingestion
+REPO-041,Unstructured-IO/unstructured,https://github.com/Unstructured-IO/unstructured,Document ingestion
+REPO-042,apache/tika,https://github.com/apache/tika,Document ingestion
+REPO-043,VikParuchuri/marker,https://github.com/VikParuchuri/marker,Document ingestion
+REPO-044,open-metadata/OpenMetadata,https://github.com/open-metadata/OpenMetadata,Metadata & lineage
+REPO-045,datahub-project/datahub,https://github.com/datahub-project/datahub,Metadata & lineage
+REPO-046,OpenLineage/OpenLineage,https://github.com/OpenLineage/OpenLineage,Metadata & lineage
+REPO-047,MarquezProject/marquez,https://github.com/MarquezProject/marquez,Metadata & lineage
+REPO-048,apache/atlas,https://github.com/apache/atlas,Metadata & lineage
+REPO-049,apache/gravitino,https://github.com/apache/gravitino,Metadata & lineage
+REPO-050,odpi/egeria,https://github.com/odpi/egeria,Metadata & lineage
+REPO-051,AbsaOSS/spline,https://github.com/AbsaOSS/spline,Metadata & lineage
+REPO-052,tokern/data-lineage,https://github.com/tokern/data-lineage,Metadata & lineage
+REPO-053,apache/hamilton,https://github.com/apache/hamilton,Metadata & lineage
+REPO-054,elementary-data/elementary,https://github.com/elementary-data/elementary,Metadata & lineage
+REPO-055,canva-public/dbt-column-lineage-extractor,https://github.com/canva-public/dbt-column-lineage-extractor,Metadata & lineage
+REPO-056,b-ned/dbt-colibri,https://github.com/b-ned/dbt-colibri,Metadata & lineage
+REPO-057,nickbitzis/data-catalog,https://github.com/nickbitzis/data-catalog,Metadata & lineage
+REPO-058,maropu/spark-sql-flow-plugin,https://github.com/maropu/spark-sql-flow-plugin,Metadata & lineage
+REPO-059,tobymao/sqlglot,https://github.com/tobymao/sqlglot,Metadata & lineage
+REPO-060,reata/sqllineage,https://github.com/reata/sqllineage,Metadata & lineage
+REPO-061,joernio/joern,https://github.com/joernio/joern,Code discovery
+REPO-062,tree-sitter/tree-sitter,https://github.com/tree-sitter/tree-sitter,Code discovery
+REPO-063,crowbett/codegraph,https://github.com/crowbett/codegraph,Code discovery
+REPO-064,wala/graph4code,https://github.com/wala/graph4code,Code discovery
+REPO-065,sourcegraph/scip,https://github.com/sourcegraph/scip,Code discovery
+REPO-066,github/codeql,https://github.com/github/codeql,Code discovery
+REPO-067,opentelemetry/opentelemetry-collector,https://github.com/opentelemetry/opentelemetry-collector,Code discovery
+REPO-068,delftdata/valentine,https://github.com/delftdata/valentine,Identity & matching
+REPO-069,delftdata/valentine-system,https://github.com/delftdata/valentine-system,Identity & matching
+REPO-070,mapping-commons/sssom,https://github.com/mapping-commons/sssom,Identity & matching
+REPO-071,sciknoworg/OntoAligner,https://github.com/sciknoworg/OntoAligner,Identity & matching
+REPO-072,ernestojimenezruiz/logmap-matcher,https://github.com/ernestojimenezruiz/logmap-matcher,Identity & matching
+REPO-073,KRR-Oxford/BERTMap,https://github.com/KRR-Oxford/BERTMap,Identity & matching
+REPO-074,IBM/ontology-alignment,https://github.com/IBM/ontology-alignment,Identity & matching
+REPO-075,biggorilla-gh/flexmatcher,https://github.com/biggorilla-gh/flexmatcher,Identity & matching
+REPO-076,olehmberg/winter,https://github.com/olehmberg/winter,Identity & matching
+REPO-077,OpenRefine/OpenRefine,https://github.com/OpenRefine/OpenRefine,Identity & matching
+REPO-078,moj-analytical-services/splink,https://github.com/moj-analytical-services/splink,Identity & matching
+REPO-079,dedupeio/dedupe,https://github.com/dedupeio/dedupe,Identity & matching
+REPO-080,soup-ocpm/soup,https://github.com/soup-ocpm/soup,Process discovery
+REPO-081,promenade-pi/promenade,https://github.com/promenade-pi/promenade,Process discovery
+REPO-082,promenade-pi/plugins,https://github.com/promenade-pi/plugins,Process discovery
+REPO-083,philippmch/Minera,https://github.com/philippmch/Minera,Process discovery
+REPO-084,process-intelligence-solutions/pm4py,https://github.com/process-intelligence-solutions/pm4py,Process discovery
+REPO-085,apromore/ApromoreCore,https://github.com/apromore/ApromoreCore,Process discovery
+REPO-086,cortado-tool/cortado,https://github.com/cortado-tool/cortado,Process discovery
+REPO-087,pm4js/pm4js-core,https://github.com/pm4js/pm4js-core,Process discovery
+REPO-088,francxx96/declare4py,https://github.com/francxx96/declare4py,Process discovery
+REPO-089,BPM-Research-Group/Ebi,https://github.com/BPM-Research-Group/Ebi,Process discovery
+REPO-090,pgmpm/ProcessCubeExplorer,https://github.com/pgmpm/ProcessCubeExplorer,Process discovery
+REPO-091,fit-process-mining/ProMoAI,https://github.com/fit-process-mining/ProMoAI,Process discovery
+REPO-092,scheithauer/processmining-bupaR,https://github.com/scheithauer/processmining-bupaR,Process discovery
+REPO-093,pmlab/pmlab-full,https://github.com/pmlab/pmlab-full,Process discovery
+REPO-094,ocpm/ocpa,https://github.com/ocpm/ocpa,Process discovery
+REPO-095,linkml/linkml,https://github.com/linkml/linkml,Ontology modeling
+REPO-096,INCATools/ontology-development-kit,https://github.com/INCATools/ontology-development-kit,Ontology modeling
+REPO-097,protegeproject/protege,https://github.com/protegeproject/protege,Ontology modeling
+REPO-098,protegeproject/webprotege,https://github.com/protegeproject/webprotege,Ontology modeling
+REPO-099,obdasystems/eddy,https://github.com/obdasystems/eddy,Ontology modeling
+REPO-100,nemo-ufes/ontouml-lightweight-editor,https://github.com/nemo-ufes/ontouml-lightweight-editor,Ontology modeling
+REPO-101,MenthorTools/menthor-editor,https://github.com/MenthorTools/menthor-editor,Ontology modeling
+REPO-102,geneontology/noctua,https://github.com/geneontology/noctua,Ontology modeling
+REPO-103,INCATools/ontology-access-kit,https://github.com/INCATools/ontology-access-kit,Ontology modeling
+REPO-104,ontodev/robot,https://github.com/ontodev/robot,Ontology modeling
+REPO-105,dgarijo/Widoco,https://github.com/dgarijo/Widoco,Ontology modeling
+REPO-106,OnToology/OnToology,https://github.com/OnToology/OnToology,Ontology modeling
+REPO-107,ralforion/orionbelt-ontology-builder,https://github.com/ralforion/orionbelt-ontology-builder,Ontology modeling
+REPO-108,ontop/ontop,https://github.com/ontop/ontop,Semantic mapping
+REPO-109,morph-kgc/morph-kgc,https://github.com/morph-kgc/morph-kgc,Semantic mapping
+REPO-110,RMLio/rmlmapper-java,https://github.com/RMLio/rmlmapper-java,Semantic mapping
+REPO-111,kg-construct/rml-core,https://github.com/kg-construct/rml-core,Semantic mapping
+REPO-112,oeg-upm/Morph-OME,https://github.com/oeg-upm/Morph-OME,Semantic mapping
+REPO-113,tarql/tarql,https://github.com/tarql/tarql,Semantic mapping
+REPO-114,cube-js/cube,https://github.com/cube-js/cube,Semantic mapping
+REPO-115,boringdata/boring-semantic-layer,https://github.com/boringdata/boring-semantic-layer,Semantic mapping
+REPO-116,RDFLib/pySHACL,https://github.com/RDFLib/pySHACL,Validation & reasoning
+REPO-117,RDFLib/rdflib,https://github.com/RDFLib/rdflib,Validation & reasoning
+REPO-118,RDFLib/OWL-RL,https://github.com/RDFLib/OWL-RL,Validation & reasoning
+REPO-119,konclude/Konclude,https://github.com/konclude/Konclude,Validation & reasoning
+REPO-120,D2KLab/Ontology-Pitfalls-Detector,https://github.com/D2KLab/Ontology-Pitfalls-Detector,Validation & reasoning
+REPO-121,Matdata-eu/rdf-rules-playground,https://github.com/Matdata-eu/rdf-rules-playground,Validation & reasoning
+REPO-122,apache/jena,https://github.com/apache/jena,Graph storage
+REPO-123,oxigraph/oxigraph,https://github.com/oxigraph/oxigraph,Graph storage
+REPO-124,eclipse-rdf4j/rdf4j,https://github.com/eclipse-rdf4j/rdf4j,Graph storage
+REPO-125,duckdb/duckdb,https://github.com/duckdb/duckdb,Graph storage
+REPO-126,pgvector/pgvector,https://github.com/pgvector/pgvector,Graph storage
+REPO-127,ThHanke/ontosphere,https://github.com/ThHanke/ontosphere,Visualization
+REPO-128,microsoft/Ontology-Playground,https://github.com/microsoft/Ontology-Playground,Visualization
+REPO-129,VisualDataWeb/WebVOWL,https://github.com/VisualDataWeb/WebVOWL,Visualization
+REPO-130,xdobry/rdfglance,https://github.com/xdobry/rdfglance,Visualization
+REPO-131,lambdamusic/Ontospy,https://github.com/lambdamusic/Ontospy,Visualization
+REPO-132,yWorks/ontology-visualizer,https://github.com/yWorks/ontology-visualizer,Visualization
+REPO-133,opensemanticsearch/open-semantic-visual-graph-explorer,https://github.com/opensemanticsearch/open-semantic-visual-graph-explorer,Visualization
+REPO-134,usc-isi-i2/ontology-visualization,https://github.com/usc-isi-i2/ontology-visualization,Visualization
+REPO-135,cytoscape/cytoscape.js,https://github.com/cytoscape/cytoscape.js,Visualization
+REPO-136,jacomyal/sigma.js,https://github.com/jacomyal/sigma.js,Visualization
+REPO-137,graphology/graphology,https://github.com/graphology/graphology,Visualization
+REPO-138,xyflow/xyflow,https://github.com/xyflow/xyflow,Visualization
+REPO-139,kieler/elkjs,https://github.com/kieler/elkjs,Visualization
+REPO-140,bpmn-io/bpmn-js,https://github.com/bpmn-io/bpmn-js,Visualization
+REPO-141,antvis/G6,https://github.com/antvis/G6,Visualization
+REPO-142,gephi/gephi,https://github.com/gephi/gephi,Visualization
+REPO-143,golden-layout/golden-layout,https://github.com/golden-layout/golden-layout,Visualization
+REPO-144,mathuo/dockview,https://github.com/mathuo/dockview,Visualization
+REPO-145,iofoundry/ontology,https://github.com/iofoundry/ontology,Industry reference
+REPO-146,tibonto/dr,https://github.com/tibonto/dr,Industry reference
+REPO-147,digitaltwinconsortium/ManufacturingOntologies,https://github.com/digitaltwinconsortium/ManufacturingOntologies,Industry reference
+REPO-148,IndustriAgents/MAESTRO,https://github.com/IndustriAgents/MAESTRO,Industry reference
+REPO-149,JMayrbaeurl/opendigitaltwins-isa95,https://github.com/JMayrbaeurl/opendigitaltwins-isa95,Industry reference
+REPO-150,JMayrbaeurl/opendigitaltwins-assetadminstrationshell,https://github.com/JMayrbaeurl/opendigitaltwins-assetadminstrationshell,Industry reference
+REPO-151,hsu-aut/IndustrialStandard-ODP-ISO22400-2,https://github.com/hsu-aut/IndustrialStandard-ODP-ISO22400-2,Industry reference
+REPO-152,hsu-aut/IndustrialStandard-ODP-DIN8580,https://github.com/hsu-aut/IndustrialStandard-ODP-DIN8580,Industry reference
+REPO-153,hsu-aut/IndustrialStandard-ODP-PackML,https://github.com/hsu-aut/IndustrialStandard-ODP-PackML,Industry reference
+REPO-154,NCOR-US/CHAMP,https://github.com/NCOR-US/CHAMP,Industry reference
+REPO-155,emmo-repo/domain-manufacturing,https://github.com/emmo-repo/domain-manufacturing,Industry reference
+REPO-156,ffmfg-tal/precision-manufacturing-ontology,https://github.com/ffmfg-tal/precision-manufacturing-ontology,Industry reference
+REPO-157,kchemorion/factory-ontology,https://github.com/kchemorion/factory-ontology,Industry reference
+REPO-158,qudt/qudt-public-repo,https://github.com/qudt/qudt-public-repo,Industry reference
+REPO-159,w3c/sdw,https://github.com/w3c/sdw,Industry reference
+REPO-160,open-policy-agent/opa,https://github.com/open-policy-agent/opa,Execution & evaluation
+REPO-161,modelcontextprotocol/servers,https://github.com/modelcontextprotocol/servers,Execution & evaluation
+REPO-162,temporalio/temporal,https://github.com/temporalio/temporal,Execution & evaluation
+REPO-163,PrefectHQ/prefect,https://github.com/PrefectHQ/prefect,Execution & evaluation
+REPO-164,great-expectations/great_expectations,https://github.com/great-expectations/great_expectations,Execution & evaluation
+REPO-165,pandera-dev/pandera,https://github.com/pandera-dev/pandera,Execution & evaluation
+REPO-166,promptfoo/promptfoo,https://github.com/promptfoo/promptfoo,Execution & evaluation
+REPO-167,confident-ai/deepeval,https://github.com/confident-ai/deepeval,Execution & evaluation
+REPO-168,anchore/syft,https://github.com/anchore/syft,Execution & evaluation
+REPO-169,oss-review-toolkit/ort,https://github.com/oss-review-toolkit/ort,Execution & evaluation
+EXT-001,apache/ossie,https://github.com/apache/ossie,Semantic mapping
+EXT-002,apache/ossie-converters,https://github.com/apache/ossie-converters,Semantic mapping
+EXT-003,schemathesis/schemathesis,https://github.com/schemathesis/schemathesis,Execution & evaluation
+EXT-004,openfga/openfga,https://github.com/openfga/openfga,Execution & evaluation
+EXT-005,HKUST-KnowComp/OntologyBench,https://github.com/HKUST-KnowComp/OntologyBench,Execution & evaluation
+EXT-006,oeg-upm/cq4oe-benchmark,https://github.com/oeg-upm/cq4oe-benchmark,Execution & evaluation
+SUP-MCP-SDK,modelcontextprotocol/python-sdk,https://github.com/modelcontextprotocol/python-sdk,MCP protocol SDK

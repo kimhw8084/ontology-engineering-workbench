@@ -1,0 +1,36 @@
+{
+  "projects": {
+    "sample_alpha": {
+      "grant": {
+        "project": "sample_alpha",
+        "max_bytes": 67108864,
+        "max_records": 20000,
+        "grants": [
+          {"kind": "document_store", "instance": "synthetic", "scope": "sample_alpha-docs", "authorization_ref": "synthetic-only", "allow_text": true},
+          {"kind": "issue_tracker", "instance": "synthetic", "scope": "sample_alpha-issues", "authorization_ref": "synthetic-only", "allow_text": true},
+          {"kind": "catalog", "instance": "synthetic", "scope": "sample_alpha-catalog", "authorization_ref": "synthetic-only", "allow_text": true}
+        ]
+      },
+      "members": {"c": "collector", "r": "reviewer", "p": "publisher", "v": "viewer"}
+    },
+    "sample_beta": {
+      "grant": {
+        "project": "sample_beta",
+        "max_bytes": 67108864,
+        "max_records": 20000,
+        "grants": [
+          {"kind": "document_store", "instance": "synthetic", "scope": "sample_beta-docs", "authorization_ref": "synthetic-only", "allow_text": true},
+          {"kind": "issue_tracker", "instance": "synthetic", "scope": "sample_beta-issues", "authorization_ref": "synthetic-only", "allow_text": true},
+          {"kind": "catalog", "instance": "synthetic", "scope": "sample_beta-catalog", "authorization_ref": "synthetic-only", "allow_text": true}
+        ]
+      },
+      "members": {"c": "collector", "r": "reviewer", "p": "publisher", "v": "viewer"}
+    }
+  },
+  "token_env": {
+    "c": "OE_COLLECTOR_TOKEN",
+    "r": "OE_REVIEWER_TOKEN",
+    "p": "OE_PUBLISHER_TOKEN",
+    "v": "OE_VIEWER_TOKEN"
+  }
+}

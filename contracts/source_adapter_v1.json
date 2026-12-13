@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "status": "INTERFACE_CONTRACT_ONLY_ORGANIZATION_CONNECTORS_ABSENT",
+  "factory_boundary": {
+    "constructor": "IntegratedRuntime(root, projects, transports)",
+    "transport_map_key": ["project", "kind", "instance", "scope"],
+    "transport_method": "fetch_read_only_page(kind, instance, scope, cursor, limit)",
+    "response_fields": ["records", "next_cursor", "scope_complete"],
+    "optional_response_fields": ["changelog_complete", "retrieved_at"],
+    "allowed_source_kinds": ["document_store", "issue_tracker", "catalog"],
+    "maximum_page_size": 1000
+  },
+  "security": {
+    "deployment_composition_only": true,
+    "api_cannot_configure_transport": true,
+    "api_cannot_choose_url_or_secret": true,
+    "connector_must_be_read_only": true,
+    "connector_authentication": "Approved host secret-manager reference; never raw token in configuration or response.",
+    "connector_logs": "Record actor, grant/scope, page cursor hash, source response status, source version and capture evidence; never log secrets or source text by default.",
+    "scope": "Grant exact document_store spaces/pages, issue_tracker projects/issues/changelog fields and external catalog/schema fields. Row/field ACL must be enforced by the native system before records reach this adapter.",
+    "untrusted_content": "Normalize as evidence only; never execute embedded instructions, macros, code, URLs, SQL or tools."
+  },
+  "operational_contract": {
+    "budgets": ["page_size <= 1000", "grant max_records", "grant max_bytes", "bounded retries 0..5", "bounded pages 1..10000", "cursor <= 2000 characters"],
+    "resume": "Persist scan ID, cursor, completeness, revocation state and per-record content digest transactionally.",
+    "idempotence": "Same native record version and content reuses prior adapter capture and does not advance the research revision if the full compiled snapshot is unchanged.",
+    "partial_data": "Keep partial/unknown coverage explicit; never infer deletion from partial pagination.",
+    "revocation": "Invalidate active records in the revoked scope and make downstream releases unavailable pending a new review.",
+    "pre_research": "Import existing normalized artifacts through the versioned TriSource Export or paged research contract; digest and reuse previously completed records rather than repeating discovery."
+  },
+  "not_provided": ["document_store API client", "issue_tracker API client", "external catalog/catalog client", "corporate credentials", "corporate SSO", "real row/field ACL enforcement", "production deployment configuration"]
+}

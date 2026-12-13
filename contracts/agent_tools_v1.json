@@ -1,0 +1,109 @@
+{
+  "status": "transport-neutral read-only tools; not wire-level MCP certified",
+  "tools": [
+    {
+      "name": "ontology_query",
+      "description": "Find positive matches in the approved observed graph, with evidence. No arbitrary SQL or action execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "patterns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "patterns": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "subject",
+                "predicate",
+                "object"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "subject": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "predicate": {
+                  "type": "string"
+                },
+                "object": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "ontology_model_context",
+      "description": "Return explicitly reviewed business interpretations with supporting evidence; no authorization to perform actions.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "element_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "element_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "release_sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "ontology_model_page",
+      "description": "Browse the current reviewed model. Interpretations are not observed facts.",
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "release_sha256": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

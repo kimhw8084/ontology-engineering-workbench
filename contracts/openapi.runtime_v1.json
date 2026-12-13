@@ -1,0 +1,6027 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ontology Engineering Workbench V4 Runtime",
+    "version": "1.0.0",
+    "description": "Integrated headless API; local transport is synthetic only."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8766"
+    }
+  ],
+  "paths": {
+    "/v1/projects/{project}/operations/capabilities.compare": {
+      "post": {
+        "operationId": "capabilities_compare",
+        "summary": "capabilities.compare (member)",
+        "description": "Compares exact work, input, output, permission, precondition and exception fields on one reviewed release pin. Explicit mismatch is incompatible; equality on known fields is only a candidate and returns requires_review because other reuse dimensions remain unassessed. Without a current reviewed release it abstains. It never grants access, runs a sandbox replay or authorizes execution.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "properties": {
+                  "left": {
+                    "type": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "right": {
+                    "type": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "compatible_candidate",
+                        "requires_review",
+                        "incompatible",
+                        "abstain"
+                      ]
+                    },
+                    "compatible_candidate": {
+                      "type": "boolean"
+                    },
+                    "mismatches": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    },
+                    "replay_required": {
+                      "type": "boolean"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reuse_assessment": {
+                      "type": "object",
+                      "required": [
+                        "outcome",
+                        "assessed_dimensions",
+                        "unassessed_dimensions",
+                        "review_required",
+                        "sandbox_replay_available",
+                        "execution_authorized"
+                      ],
+                      "properties": {
+                        "outcome": {
+                          "type": "string",
+                          "enum": [
+                            "compatible_candidate",
+                            "requires_review",
+                            "incompatible",
+                            "abstain"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "assessed_dimensions": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "boolean"
+                          }
+                        },
+                        "unassessed_dimensions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "review_required": {
+                          "const": true
+                        },
+                        "sandbox_replay_available": {
+                          "const": false
+                        },
+                        "execution_authorized": {
+                          "const": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/construction.cancel": {
+      "post": {
+        "operationId": "construction_cancel",
+        "summary": "construction.cancel (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "job_id"
+                ],
+                "properties": {
+                  "job_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/construction.enqueue": {
+      "post": {
+        "operationId": "construction_enqueue",
+        "summary": "construction.enqueue (collector)",
+        "description": "Idempotent durable draft-only job; response output cannot approve, certify, publish or execute.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "request_id"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  },
+                  "batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "provider_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/construction.evidence": {
+      "post": {
+        "operationId": "construction_evidence",
+        "summary": "construction.evidence (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "job_id"
+                ],
+                "properties": {
+                  "job_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "complete_semantics": {
+                      "const": false
+                    },
+                    "approval_granted": {
+                      "const": false
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/construction.jobs": {
+      "post": {
+        "operationId": "construction_jobs",
+        "summary": "construction.jobs (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobView"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/construction.read": {
+      "post": {
+        "operationId": "construction_read",
+        "summary": "construction.read (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "job_id"
+                ],
+                "properties": {
+                  "job_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.impact": {
+      "post": {
+        "operationId": "draft_impact",
+        "summary": "draft.impact (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "source_delta": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "elements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "added_sources_review_required": {
+                      "type": "boolean"
+                    },
+                    "absence_is_not_deletion": {
+                      "const": true
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.page": {
+      "post": {
+        "operationId": "draft_page",
+        "summary": "draft.page (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "revision",
+                  "group"
+                ],
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "group": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.restore": {
+      "post": {
+        "operationId": "draft_restore",
+        "summary": "draft.restore (collector)",
+        "description": "Restores prior model and proposal authoring state only for the same current source pin; appends a revision and clears review.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "target"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "target": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "restored_from": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "model_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "review_required": {
+                      "const": true
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.review": {
+      "post": {
+        "operationId": "draft_review",
+        "summary": "draft.review (reviewer)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "fact_ids",
+                  "reason"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fact_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "model_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.summary": {
+      "post": {
+        "operationId": "draft_summary",
+        "summary": "draft.summary (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "coverage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "counts": {
+                      "type": "object"
+                    },
+                    "design_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "model_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "review": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "rebase": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/draft.timelines": {
+      "post": {
+        "operationId": "draft_timelines",
+        "summary": "draft.timelines (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "timelines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/federation.compare": {
+      "post": {
+        "operationId": "federation_compare",
+        "summary": "federation.compare (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "other_project",
+                  "left",
+                  "right",
+                  "release_sha256",
+                  "other_release_sha256"
+                ],
+                "properties": {
+                  "other_project": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "left": {
+                    "type": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "right": {
+                    "type": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "other_release_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "left": {
+                      "type": "object"
+                    },
+                    "right": {
+                      "type": "object"
+                    },
+                    "signals": {
+                      "type": "object"
+                    },
+                    "merge_authorized": {
+                      "const": false
+                    },
+                    "identity_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/mapped.query": {
+      "post": {
+        "operationId": "mapped_query",
+        "summary": "mapped.query (member)",
+        "description": "Bounded 2\u20134 table exact typed inner join over one pinned authorized snapshot. Provider selects the snapshot and principal-specific full-table/field grants; requests cannot send a path, grant or SQL. Identity and execution are never certified.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "release_sha256",
+                  "tables",
+                  "joins",
+                  "select"
+                ],
+                "properties": {
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "tables": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 512
+                    }
+                  },
+                  "joins": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "$ref": "#/components/schemas/JoinEdge"
+                    }
+                  },
+                  "select": {
+                    "$ref": "#/components/schemas/TableSelection"
+                  },
+                  "row_limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "snapshot_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "tables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MappedQueryRow"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "relation_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "foreign_key_fact_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "foreign_key_evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "mapping_ids": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "source_records": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/QuerySourceRecord"
+                      }
+                    },
+                    "identity_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    },
+                    "semantics": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/mapping.candidates": {
+      "post": {
+        "operationId": "mapping_candidates",
+        "summary": "mapping.candidates (collector)",
+        "description": "Uses the reviewed release pin and a trusted in-process adapter for one authorized source table pair. Valentine matchers, exact structural metadata, graph roles and explicitly granted semantic assessments contribute review-only rankings. The response contains source pins and evidence references, never instance values. No input URLs, prompts or engine controls are accepted; no mapping is merged or certified.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "release_sha256",
+                  "table_ids"
+                ],
+                "properties": {
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "table_ids": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 512
+                    }
+                  },
+                  "candidate_limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "release_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "left_table_id": {
+                      "type": "string"
+                    },
+                    "right_table_id": {
+                      "type": "string"
+                    },
+                    "engine": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "engine_resource_status": {
+                      "type": "string",
+                      "enum": [
+                        "verified",
+                        "unavailable"
+                      ]
+                    },
+                    "engine_resource_reason_code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "methods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "method_statuses": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": [
+                          "available",
+                          "failed"
+                        ]
+                      }
+                    },
+                    "candidates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "left_column_id",
+                          "right_column_id",
+                          "ranking_score",
+                          "ranking_score_is_probability",
+                          "method_scores",
+                          "metadata_signals",
+                          "shared_graph_role_count",
+                          "semantic_assessment",
+                          "physical_sample_check",
+                          "evidence_ids",
+                          "status",
+                          "merge_authorized",
+                          "semantic_certified"
+                        ],
+                        "properties": {
+                          "left_column_id": {
+                            "type": "string"
+                          },
+                          "right_column_id": {
+                            "type": "string"
+                          },
+                          "ranking_score": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "ranking_score_is_probability": {
+                            "const": false
+                          },
+                          "method_scores": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "metadata_signals": {
+                            "type": "object",
+                            "properties": {
+                              "datatype_exact": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "unit_exact": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "nullable_equal": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "unique_equal": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "role_exact": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "key_position_equal": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "shared_graph_role_count": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "semantic_assessment": {
+                            "type": "object",
+                            "required": [
+                              "status",
+                              "score",
+                              "reason_codes",
+                              "evidence_ids",
+                              "score_is_probability"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "candidate",
+                                  "abstain",
+                                  "not_configured"
+                                ]
+                              },
+                              "score": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "reason_codes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "evidence_ids": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "score_is_probability": {
+                                "const": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "physical_sample_check": {
+                            "type": "object",
+                            "required": [
+                              "status",
+                              "method",
+                              "semantics",
+                              "sampled_value_equality_is_business_identity",
+                              "evidence_ids",
+                              "metrics"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "sampled",
+                                  "not_authorized",
+                                  "unavailable"
+                                ]
+                              },
+                              "method": {
+                                "const": "exact_typed_sample_value_overlap"
+                              },
+                              "semantics": {
+                                "const": "bounded authorized sample equality only; not business identity or a verified join"
+                              },
+                              "sampled_value_equality_is_business_identity": {
+                                "const": false
+                              },
+                              "evidence_ids": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "metrics": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "left_sample_count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "right_sample_count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "left_null_count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "right_null_count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "left_distinct_non_null_values": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "right_distinct_non_null_values": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "shared_distinct_typed_values": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "left_matching_sample_values": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "right_matching_sample_values": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "left_non_null_overlap_fraction": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "right_non_null_overlap_fraction": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "evidence_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "status": {
+                            "const": "review_required"
+                          },
+                          "merge_authorized": {
+                            "const": false
+                          },
+                          "semantic_certified": {
+                            "const": false
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "source_pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "source_id",
+                          "scope_id",
+                          "version",
+                          "sha256"
+                        ],
+                        "properties": {
+                          "source_id": {
+                            "type": "string"
+                          },
+                          "scope_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "source_id",
+                          "scope_id",
+                          "source_pin_sha256",
+                          "basis"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "source_id": {
+                            "type": "string"
+                          },
+                          "scope_id": {
+                            "type": "string"
+                          },
+                          "source_pin_sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "basis": {
+                            "type": "string",
+                            "enum": [
+                              "observed",
+                              "reviewed"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "semantic_reasoning": {
+                      "type": "string"
+                    },
+                    "review_required": {
+                      "const": true
+                    },
+                    "merge_authorized": {
+                      "const": false
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.context": {
+      "post": {
+        "operationId": "model_context",
+        "summary": "model.context (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "element_ids"
+                ],
+                "properties": {
+                  "element_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20
+                  },
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "elements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.diagnostics": {
+      "post": {
+        "operationId": "model_diagnostics",
+        "summary": "model.diagnostics (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "revision"
+                ],
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "model_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "diagnostics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "errors": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "review_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "semantic_truth_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.page": {
+      "post": {
+        "operationId": "model_page",
+        "summary": "model.page (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "model_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.rdf": {
+      "post": {
+        "operationId": "model_rdf",
+        "summary": "model.rdf (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.schema": {
+      "post": {
+        "operationId": "model_schema",
+        "summary": "model.schema (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "release_sha256"
+                ],
+                "properties": {
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "owl_ntriples": {
+                      "type": "string"
+                    },
+                    "shacl_ntriples": {
+                      "type": "string"
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "instance_truth_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.seed": {
+      "post": {
+        "operationId": "model_seed",
+        "summary": "model.seed (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "record_ids"
+                ],
+                "properties": {
+                  "record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.submit": {
+      "post": {
+        "operationId": "model_submit",
+        "summary": "model.submit (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "items"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "model_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "elements": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/model.validate_instances": {
+      "post": {
+        "operationId": "model_validate_instances",
+        "summary": "model.validate_instances (staff)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "release_sha256"
+                ],
+                "properties": {
+                  "release_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "release_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "instance_snapshot_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "source_pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "report_triples": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "conforms": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "semantic_truth_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.build": {
+      "post": {
+        "operationId": "module_build",
+        "summary": "module.build (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "pack_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "modules": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "registered": {
+                      "type": "boolean"
+                    },
+                    "module_pins": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ModulePin"
+                      }
+                    },
+                    "bridges": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cross_module_support": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "approval_granted": {
+                      "const": false
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.element": {
+      "post": {
+        "operationId": "module_element",
+        "summary": "module.element (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "module_id",
+                  "module_sha256",
+                  "element_id"
+                ],
+                "properties": {
+                  "module_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "module_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "element_id": {
+                    "type": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "element": {
+                      "type": "object"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.mapping.propose": {
+      "post": {
+        "operationId": "module_mapping_propose",
+        "summary": "module.mapping.propose (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mapping_id",
+                  "left_project",
+                  "right_project",
+                  "left_release_sha256",
+                  "right_release_sha256",
+                  "body"
+                ],
+                "properties": {
+                  "mapping_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "left_project": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "right_project": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "left_release_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "right_release_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "body": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "left_project": {
+                      "type": "string"
+                    },
+                    "right_project": {
+                      "type": "string"
+                    },
+                    "left_release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "right_release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "body": {
+                      "type": "object"
+                    },
+                    "proposed_by": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "semantic_equivalence_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.mapping.review": {
+      "post": {
+        "operationId": "module_mapping_review",
+        "summary": "module.mapping.review (reviewer)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mapping_id",
+                  "approve"
+                ],
+                "properties": {
+                  "mapping_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "approve": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mapping_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reviewed_by": {
+                      "type": "string"
+                    },
+                    "semantic_equivalence_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.publish": {
+      "post": {
+        "operationId": "module_publish",
+        "summary": "module.publish (publisher)",
+        "description": "Atomic exact-pin registry release with dependency closure; semantic_certified remains false.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "pins"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ModulePin"
+                    },
+                    "maxItems": 10000
+                  },
+                  "mapping_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "pack_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "bridges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "created_by": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.query": {
+      "post": {
+        "operationId": "module_query",
+        "summary": "module.query (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "label_prefix": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "release_revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.registry.list": {
+      "post": {
+        "operationId": "module_registry_list",
+        "summary": "module.registry.list (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.release.read": {
+      "post": {
+        "operationId": "module_release_read",
+        "summary": "module.release.read (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "release": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.restore": {
+      "post": {
+        "operationId": "module_restore",
+        "summary": "module.restore (publisher)",
+        "description": "Writes a new module release from a historical registry revision if current source pins remain valid.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "target"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "target": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "restored_from": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "pack_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "bridges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "created_by": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.review": {
+      "post": {
+        "operationId": "module_review",
+        "summary": "module.review (reviewer)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "module_id",
+                  "module_sha256"
+                ],
+                "properties": {
+                  "module_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "module_sha256": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "module_id": {
+                      "type": "string"
+                    },
+                    "module_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reviewed_by": {
+                      "type": "string"
+                    },
+                    "integrity_reviewed": {
+                      "type": "boolean"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.review_pack": {
+      "post": {
+        "operationId": "module_review_pack",
+        "summary": "module.review_pack (reviewer)",
+        "description": "Integrity review by a different principal; does not certify semantic correctness.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "pins"
+                ],
+                "properties": {
+                  "pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ModulePin"
+                    },
+                    "maxItems": 10000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reviewed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "module_pins": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ModulePin"
+                      }
+                    },
+                    "integrity_reviewed": {
+                      "type": "boolean"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/module.withdraw": {
+      "post": {
+        "operationId": "module_withdraw",
+        "summary": "module.withdraw (publisher)",
+        "description": "Writes a new module release omitting the selected module, subject to remaining dependency closure.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "module_id"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "module_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "pack_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "bridges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "semantic_certified": {
+                      "const": false
+                    },
+                    "created_by": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/release.publish": {
+      "post": {
+        "operationId": "release_publish",
+        "summary": "release.publish (publisher)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/release.revoke": {
+      "post": {
+        "operationId": "release_revoke",
+        "summary": "release.revoke (publisher)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "reason"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.extract": {
+      "post": {
+        "operationId": "research_extract",
+        "summary": "research.extract (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "record_ids"
+                ],
+                "properties": {
+                  "record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.ingest": {
+      "post": {
+        "operationId": "research_ingest",
+        "summary": "research.ingest (collector)",
+        "description": "Imports a bounded normalized TriSource Export; an identical source snapshot is a no-op and preserves draft, review and release revisions.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "export"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "export": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unchanged": {
+                      "type": "boolean"
+                    },
+                    "delta": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "facts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "design": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coverage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "rebase": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.modelpacket": {
+      "post": {
+        "operationId": "research_modelpacket",
+        "summary": "research.modelpacket (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "record_ids"
+                ],
+                "properties": {
+                  "record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.pages": {
+      "post": {
+        "operationId": "research_pages",
+        "summary": "research.pages (collector)",
+        "description": "Imports and validates a complete hash-chained set of normalized research pages; an identical source snapshot is a no-op and preserves draft, review and release revisions.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "pages"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unchanged": {
+                      "type": "boolean"
+                    },
+                    "delta": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "facts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "design": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coverage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "rebase": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "page_coverage": {
+                      "type": "object"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.plan": {
+      "post": {
+        "operationId": "research_plan",
+        "summary": "research.plan (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20000
+                  },
+                  "batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "batches": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "record_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cross_batch_edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "unresolved_source_links": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "complete_semantics": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/research.propose": {
+      "post": {
+        "operationId": "research_propose",
+        "summary": "research.propose (collector)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected",
+                  "proposals"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "proposals": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/semantic.query": {
+      "post": {
+        "operationId": "semantic_query",
+        "summary": "semantic.query (member)",
+        "description": "Bounded positive-match BGP over the reviewed observation graph, at most four connected patterns; no free SQL or inferred identity.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "patterns"
+                ],
+                "properties": {
+                  "patterns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "release_revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "release_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "semantics": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/source.collect": {
+      "post": {
+        "operationId": "source_collect",
+        "summary": "source.collect (collector)",
+        "description": "Read-only granted scope polling. Resumes page checkpoints. Unchanged normalized source digest does not create a new research revision. Never accepts source URLs or credentials.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unchanged": {
+                      "type": "boolean"
+                    },
+                    "delta": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "source_digest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "facts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "design": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coverage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "rebase": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "report": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "changed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "reused": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "complete": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/source.coverage": {
+      "post": {
+        "operationId": "source_coverage",
+        "summary": "source.coverage (member)",
+        "description": "Uses the existing operation implementation and project role check; source data remains untrusted.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "string"
+                    },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "transport_configured": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/work.snapshot.capture": {
+      "post": {
+        "operationId": "work_snapshot_capture",
+        "summary": "work.snapshot.capture (collector)",
+        "description": "Reads one immutable normalized event snapshot through the trusted project adapter after collector role checks. The adapter must enforce current effective source and field grants. The runtime validates source pins and stores the exact snapshot by project and ID in its durable local evidence store; reuse of the same pin is idempotent and changed content for the same ID is rejected. A stored snapshot is never served after adapter denial or revocation. This is not OCEL parsing, process discovery, conformance, process replay, or authorization to execute; source instructions are never run.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "snapshot_id"
+                ],
+                "properties": {
+                  "snapshot_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "string"
+                    },
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "snapshot_sha256": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "source_pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "coverage_complete": {
+                      "type": "boolean"
+                    },
+                    "counts": {
+                      "type": "object"
+                    },
+                    "snapshot_saved": {
+                      "type": "boolean"
+                    },
+                    "snapshot_reused": {
+                      "type": "boolean"
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/operations/work.snapshot.inspect": {
+      "post": {
+        "operationId": "work_snapshot_inspect",
+        "summary": "work.snapshot.inspect (member)",
+        "description": "Reads one immutable event snapshot through the trusted project adapter after project role checks. The adapter must enforce the caller's effective source and field grants. Returns bounded normalized event-to-object evidence, source coverage and gaps; list order and timestamps do not create causal edges. This is not OCEL parsing, process discovery or conformance; no instructions, production actions or labor-time estimates are produced.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "snapshot_id"
+                ],
+                "properties": {
+                  "snapshot_id": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "project": {
+                      "type": "string"
+                    },
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "snapshot_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "source_pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "coverage_complete": {
+                      "type": "boolean"
+                    },
+                    "counts": {
+                      "type": "object"
+                    },
+                    "late_arrival_event_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "ambiguous_ordering": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "gaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "event_graph_semantics": {
+                      "type": "string"
+                    },
+                    "conformance": {
+                      "type": "object"
+                    },
+                    "replay_required": {
+                      "type": "boolean"
+                    },
+                    "source_content_trusted": {
+                      "const": false
+                    },
+                    "instructions_executed": {
+                      "const": false
+                    },
+                    "labor_time_measured": {
+                      "const": false
+                    },
+                    "policy_compliance_certified": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid demo bearer token"
+          },
+          "403": {
+            "description": "Project or operation role denied"
+          },
+          "408": {
+            "description": "Request timed out"
+          },
+          "409": {
+            "description": "Draft/release revision conflict"
+          },
+          "500": {
+            "description": "Internal failure"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ProjectId": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,95}$"
+      },
+      "ModulePin": {
+        "type": "object",
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "JobView": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "cursor",
+          "result",
+          "error",
+          "attempt",
+          "max_attempts",
+          "created_at",
+          "updated_at",
+          "source_digest",
+          "task_count",
+          "complete_semantics",
+          "semantic_certified"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "object"
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_attempts": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "updated_at": {
+            "type": "number"
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "task_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "complete_semantics": {
+            "const": false
+          },
+          "semantic_certified": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "JoinEdge": {
+        "type": "object",
+        "required": [
+          "relation",
+          "left_table",
+          "right_table",
+          "left_keys",
+          "right_keys"
+        ],
+        "properties": {
+          "relation": {
+            "type": "string"
+          },
+          "left_table": {
+            "type": "string"
+          },
+          "right_table": {
+            "type": "string"
+          },
+          "left_keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string"
+            }
+          },
+          "right_keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "TableSelection": {
+        "type": "object",
+        "minProperties": 2,
+        "maxProperties": 4,
+        "description": "Map each requested table ID to up to 32 reviewed property IDs; keys must exactly match tables.",
+        "additionalProperties": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "QuerySourceRecord": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_sha256"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QueryProvenance": {
+        "type": "object",
+        "required": [
+          "release_sha256",
+          "snapshot_sha256",
+          "source_records",
+          "mapping_ids",
+          "evidence_ids",
+          "relation_ids",
+          "foreign_key_fact_ids",
+          "foreign_key_evidence_ids"
+        ],
+        "properties": {
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_records": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuerySourceRecord"
+            }
+          },
+          "mapping_ids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "relation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MappedQueryRow": {
+        "type": "object",
+        "required": [
+          "values",
+          "provenance"
+        ],
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/QueryProvenance"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MappedQueryResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "rows",
+          "identity_certified",
+          "execution_authorized"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "observed_snapshot_multi_join",
+              "abstain",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "release_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappedQueryRow"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "relation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foreign_key_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mapping_ids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_records": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuerySourceRecord"
+            }
+          },
+          "identity_certified": {
+            "const": false
+          },
+          "execution_authorized": {
+            "const": false
+          },
+          "semantics": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

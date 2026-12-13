@@ -1,0 +1,28 @@
+{
+  "project": "sample_alpha",
+  "max_bytes": 67108864,
+  "max_records": 20000,
+  "grants": [
+    {
+      "kind": "document_store",
+      "instance": "synthetic",
+      "scope": "sample_alpha-docs",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    },
+    {
+      "kind": "issue_tracker",
+      "instance": "synthetic",
+      "scope": "sample_alpha-issues",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    },
+    {
+      "kind": "catalog",
+      "instance": "synthetic",
+      "scope": "sample_alpha-catalog",
+      "authorization_ref": "synthetic-only",
+      "allow_text": true
+    }
+  ]
+}
